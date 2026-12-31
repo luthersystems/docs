@@ -879,7 +879,7 @@ shiro> (find-pos '(1 2 3 2) #^(equal? % 4))
 
 ## `decimal-money-add`
 
-Add 2 decimal strings, and return a decimal string. DEPRECATED: Please use `libdecimal` instead of these decimal-money functions.
+Add 2 decimal strings, and return a decimal string. DEPRECATED: Please use `libdecimal` instead of these decimal-money functions. An amount must have two decimals, such as `"1000.00"`. Any other text is an error.
 
 ```lisp
 shiro> (decimal-money-add "0.11" "1.99")
@@ -1178,18 +1178,20 @@ shiro> (decimal-money-from-vector (vector 250 25))
 
 ## `decimal-money-to-vector`
 
-Takes a money amount as input and returns a vector of the dollar amount and the cent amount.
+Takes a money amount as input and returns a vector of the dollar amount and the cent amount. An amount must have two decimals, such as `"1000.00"`. Any other text is an error. The cents are never negative, so `"-5.50"` gives -6 dollars and 50 cents.
 
 ```lisp
 shiro> (decimal-money-to-vector "250.25")
 (vector 250 25)
+shiro> (decimal-money-to-vector "-5.50")
+(vector -6 50)
 ```
 
 ---
 
 ## `decimal-money-cmp`
 
-Whether the first money amount is larger than the second.
+Whether the first money amount is larger than the second. An amount must have two decimals, such as `"1000.00"`. Any other text is an error.
 
 ```lisp
 shiro> (decimal-money-cmp "100.49" "100.50")
