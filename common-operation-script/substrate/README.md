@@ -365,7 +365,7 @@ Every endorser runs the transaction, so a key or nonce cannot come from a random
 
 `(defun zlib-compress (message)` Compress `message` (bytes) with zlib and return the compressed bytes.
 
-`(defun zlib-decompress (message)` Decompress zlib bytes and return the original bytes.
+`(defun zlib-decompress (message)` Decompress zlib bytes and return the original bytes. An output of more than 10 MiB is an error.
 
 ### csv Package
 

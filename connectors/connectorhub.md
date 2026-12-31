@@ -18,13 +18,44 @@ ConnectorHub listens for events emitted by the Common Operations Script. These e
 
 -   **Response Lifecycle** After receiving a response from the external system, the ConnectorHub routes it back into the platform’s logic layer. The platform identifies the original business object and passes the response to the appropriate handler, which may update the object’s state or raise new events.
 
--   **Privacy and Storage** Event data can include sensitive or proprietary information. To protect this data, the platform stores event context and payloads in a **private data collection** (PDC) shared only among authorized organizations. The orderer (consistency layer) has no access to this data. Storage strategies are configurable to support privacy, auditability, and data minimization.
+-   **Privacy and Storage** Event data can include sensitive or proprietary information. To protect this data, the platform stores each request and its context in a **private data collection** (PDC) named `connectorhub`. It purges both when the reply arrives. The orderer (consistency layer) has no access to this data. Every member of the collection can read each request, so do not put data in a request that one of them may not see. See [The private data collection for requests](#the-private-data-collection-for-requests).
 
 ### Real-World Example: Insurance Claims Process
 
 Imagine a digital insurance claims process. As a claim progresses, the system must interact with multiple external parties: verifying customer identity, checking policy details, generating and emailing invoices, and issuing payments. ConnectorHub enables this by dispatching requests at each step to the appropriate system and returning the results to the business logic layer.
 
 This enables **end-to-end automation** of processes—without hardcoding integration logic or exposing sensitive data to unnecessary parties.
+
+---
+
+## The private data collection for requests
+
+From substrate v2.266.1, a channel that sends connector requests needs the private data collection `connectorhub`. A flow with an `await-connector` sends connector requests too. Without the collection, a request fails and writes nothing.
+
+The collection holds connector requests only, because each reply purges its request. Such a purge can stop a peer that was down from getting other data of the same collection. Phylum code cannot read or write `connectorhub`. If the phylum needs a request again, let it keep its own copy.
+
+Add this entry to the collections configuration of the chaincode. The values are an example. Copy every field except `name` from your own `private` collection.
+
+```json
+{
+  "name": "connectorhub",
+  "policy": "OR('Org1MSP.member', 'Org2MSP.member')",
+  "requiredPeerCount": 2,
+  "maxPeerCount": 3,
+  "blockToLive": 0,
+  "memberOnlyRead": false,
+  "memberOnlyWrite": false
+}
+```
+
+### Upgrade a channel that already sends requests
+
+1.  Upgrade ConnectorHub to v0.0.32.SNAPSHOT.7 or later. It reads requests from `connectorhub` and from `private`, so it works before and after the substrate upgrade.
+2.  Add the collection to the collections configuration. Then approve and commit the new chaincode definition. Fabric cannot delete a collection later.
+3.  Stop sending requests, and wait until every open request has its reply. Cancel a flow that does not finish, and wait until it has ended, because that purges its request. After the upgrade, substrate does not look for older requests. A reply to one changes nothing, a flow that waits for it gets a timeout, and its data stays in `private` for good.
+4.  Upgrade substrate on every peer of the channel.
+5.  If your phylum sets `pdc` or `key` on an event, install a version that sets neither, because such an event now fails. To find the object of a reply, use `oid` or `corr`. Do not remove `pdc` before step 4: the older substrate then stores the request in public state, where it stays readable.
+6.  Send requests again.
 
 ---
 
