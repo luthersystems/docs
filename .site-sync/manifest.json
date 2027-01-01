@@ -17,6 +17,7 @@
     "common-operation-script/ellipse-dev-language/pattern-matching.md": "develop-business-logic/business-logic/language-guide/pattern-matching",
     "common-operation-script/ellipse-dev-language/records.md": "develop-business-logic/business-logic/language-guide/records",
     "common-operation-script/ellipse-dev-language/schema.md": "develop-business-logic/business-logic/language-guide/schema",
+    "common-operation-script/ellipse-dev-language/stable.md": "develop-business-logic/business-logic/language-guide/stable",
     "common-operation-script/ellipse-dev-language/standard-library.md": "develop-business-logic/business-logic/standard-library",
     "common-operation-script/quickstart/README.md": "develop-business-logic/getting-started-guide",
     "common-operation-script/quickstart/add-your-first-endpoint.md": "develop-business-logic/getting-started-guide/add-your-first-endpoint",

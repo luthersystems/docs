@@ -79,9 +79,9 @@ To log an error and let it continue, call `(rethrow)` in the handler. `rethrow` 
 
 `with-cleanup` runs cleanup forms when its body ends, also when the body raises an error. It is the `finally` of other languages. See [with-cleanup](language-guide.md#with-cleanup).
 
-`ignore-errors` returns `()` for any error. It hides mistakes, so use `handler-bind` with named conditions where you can.
+`ignore-errors` returns `()` for an error. It hides mistakes, so use `handler-bind` with named conditions where you can.
 
-`try` (elps v1.99.0, substrate v2.261.0 and later) evaluates its forms in order and returns the value of the first form that does not raise an error. The last form is not protected: its error propagates. Use it for a fallback, such as a default when a conversion fails. It catches every error except the ones that stop an evaluation: a step limit, a cancellation and an internal panic. See [try](function-reference.md#try). Keep the protected forms small, so that `try` does not hide a mistake. Inside a `defflow`, `try` may not contain an await.
+`try` (elps v1.99.0, substrate v2.261.0 and later) evaluates its forms in order and returns the value of the first form that does not raise an error. The last form is not protected: its error propagates. Use it for a fallback, such as a default when a conversion fails. It has the same limits as `ignore-errors`: both let through an error that stops an evaluation (a step limit, a cancellation or an internal panic) and an `impure-call` from a [stable function](stable.md#fixing-impure-call). See [try](function-reference.md#try). Keep the protected forms small, so that `try` does not hide a mistake. Inside a `defflow`, `try` may not contain an await.
 
 ```lisp
 (list (try (to-int "12") 0)
