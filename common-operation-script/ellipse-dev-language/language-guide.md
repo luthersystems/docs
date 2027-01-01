@@ -628,7 +628,7 @@ There is one final form of error handling, though its use is highly discouraged.
 The function `ignore-errors` will perform the same task.
 
 ```lisp
-(ignore-errors (call-function x y z))  ; evaluates to () if any error occurs.
+(ignore-errors (call-function x y z))  ; evaluates to () if an error occurs.
 ```
 
 It is worth saying again, and louder, that **the use of ignore-errors is greatly discouraged in general**. If you must attempt to handle errors in lisp code try to use handler-bind.
@@ -669,7 +669,7 @@ Before `with-cleanup`, the only way to release the handle on the error path was 
     (apply-batch handle)))
 ```
 
-If a cleanup form raises an error of its own, that error replaces the one the body raised, so keep cleanup forms short and unlikely to fail. The one exception is an `internal-panic` -- a panic in the host interpreter recovered as a condition -- which a cleanup error never masks.
+If a cleanup form raises an error of its own, that error replaces the one the body raised, so keep cleanup forms short and unlikely to fail. A cleanup error never masks two errors: an `internal-panic` (a panic in the host interpreter, recovered as a condition) and an `impure-call` (a [stable function](stable.md#fixing-impure-call) that broke its promise).
 
 ---
 
@@ -696,5 +696,6 @@ The `schema` package (`s:`) checks data and defines record types.
 - [Working with JSON](json.md): how numbers, `null` and keys convert, canonical JSON for hashes, and typed JSON.
 - [Copying and Mutation](copying.md): which functions change a value in place, and when to copy.
 - [Errors and Conditions](errors.md): condition groups, which handler runs, and `rethrow`.
+- [Stable Functions and Caching](stable.md): what `(stable f)` promises, and caching ledger reads with `utils:memoize-wrap`.
 
 ---
